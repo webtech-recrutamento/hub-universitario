@@ -23,8 +23,20 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
-    ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException exception) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+        ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException exception) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(ErrorResponse.of(exception.getMessage()));
     }
+
+    @ExceptionHandler(DuplicateRegistrationException.class)
+        ResponseEntity<ErrorResponse> handleDuplicateRegistration(DuplicateRegistrationException exception) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ErrorResponse.of(exception.getMessage()));
+    }
+    @ExceptionHandler(IllegalStateException.class)
+        ResponseEntity<ErrorResponse> handleIllegalState(IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ErrorResponse.of(e.getMessage()));
+    }
+
 }
