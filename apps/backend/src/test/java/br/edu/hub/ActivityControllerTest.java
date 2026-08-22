@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -30,6 +31,7 @@ class ActivityControllerTest {
 
     private Activity openActivity;
     private Activity fullActivity;
+    private Activity patchActivity;
 
     @BeforeEach
     void setUp() {
@@ -44,7 +46,10 @@ class ActivityControllerTest {
         activityRepository.save(new Activity(
                 "Encontro cultural", "Sessão comentada de cinema brasileiro.", ActivityCategory.EVENT,
                 ActivityStatus.OPEN, 20, 0, "Equipe Hub", "Auditório", LocalDateTime.now().plusDays(4)));
-    }
+        patchActivity= activityRepository.save(new Activity(
+                "Mostra de curss", "Atividade de mostra de cursos para futuros alunos", ActivityCategory.EVENT,
+                ActivityStatus.OPEN, 20, 0, "Equipe Hub", "Auditório", LocalDateTime.now().plusDays(4)));
+        }
 
     @Test
     void shouldListActivities() throws Exception {
@@ -115,5 +120,20 @@ void shouldPreventDuplicateRegistrationForSameActivity() throws Exception {
             .andExpect(status().isConflict())
             .andExpect(jsonPath("$.message")
                     .value("Estudante já inscrito nesta atividade"));
+        }
+
+                @Test
+void shouldUpdateActivityPartially() throws Exception{
+        mockMvc.perform(patch("/api/activities/{id}", patchActivity.getId()).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title" : "Mostra de cursos", "capacity": 100}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Mostra de cursos"))
+                .andExpect(jsonPath("$.capacity").value(100))
+                .andExpect(jsonPath("$.description").value("Atividade de mostra de cursos para futuros alunos"))
+                .andExpect(jsonPath("$.category").value("EVENT"));
+        }        
 }
-}
+
+
