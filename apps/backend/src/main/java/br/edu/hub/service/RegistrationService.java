@@ -4,6 +4,7 @@ import br.edu.hub.dto.RegistrationRequest;
 import br.edu.hub.dto.RegistrationResponse;
 import br.edu.hub.entity.Activity;
 import br.edu.hub.entity.Registration;
+import br.edu.hub.exception.GlobalExceptionHandler;
 import br.edu.hub.repository.ActivityRepository;
 import br.edu.hub.repository.RegistrationRepository;
 import org.springframework.stereotype.Service;
@@ -20,7 +21,7 @@ public class RegistrationService {
 
     public RegistrationService(RegistrationRepository registrationRepository,
                                ActivityRepository activityRepository,
-                               ActivityService activityService) {
+                               ActivityService activityService, GlobalExceptionHandler globalExceptionHandler) {
         this.registrationRepository = registrationRepository;
         this.activityRepository = activityRepository;
         this.activityService = activityService;
@@ -30,6 +31,9 @@ public class RegistrationService {
 public RegistrationResponse register(Long activityId, RegistrationRequest request) {
     Activity activity = activityService.requireActivity(activityId);
 
+    if(activity.getRegisteredCount() >= activity.getCapacity()){
+        throw new IllegalStateException("Activity is full");
+    }    
     if (registrationRepository.existsByActivityIdAndStudentEmail(
             activityId, request.studentEmail())) {
         throw new DuplicateRegistrationException(
