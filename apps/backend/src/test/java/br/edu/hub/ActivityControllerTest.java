@@ -1,10 +1,8 @@
 package br.edu.hub;
 
-import br.edu.hub.entity.Activity;
-import br.edu.hub.entity.ActivityCategory;
-import br.edu.hub.entity.ActivityStatus;
-import br.edu.hub.repository.ActivityRepository;
-import br.edu.hub.repository.RegistrationRepository;
+import java.time.LocalDateTime;
+
+import static org.hamcrest.Matchers.hasSize;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,14 +10,16 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-
-import java.time.LocalDateTime;
-
-import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import br.edu.hub.entity.Activity;
+import br.edu.hub.entity.ActivityCategory;
+import br.edu.hub.entity.ActivityStatus;
+import br.edu.hub.repository.ActivityRepository;
+import br.edu.hub.repository.RegistrationRepository;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -86,4 +86,53 @@ class ActivityControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.studentEmail").value("maria@email.com"));
     }
+
+    @Test
+    void shouldPreventDuplicateRegistrationForSameActivity() throws Exception {
+        mockMvc.perform(post("/api/activities/{id}/registrations", openActivity.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"studentName":"Maria Souza","studentEmail":"maria@email.com"}
+                                """))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/activities/{id}/registrations", openActivity.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"studentName":"Maria Souza","studentEmail":"MARIA@email.com"}
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Student is already registered for this activity"));
+    }
+
+    //Novos testes
+    @Test
+void shouldFilterActivitiesByTitleIgnoringCase() throws Exception {
+    mockMvc.perform(get("/api/activities").param("search", "wOrKsHoP"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$", hasSize(1)))
+            .andExpect(jsonPath("$[0].title").value("Workshop de APIs"));
+}
+
+@Test
+void shouldFilterActivitiesByDescription() throws Exception {
+    mockMvc.perform(get("/api/activities").param("search", "LOTADA"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$", hasSize(1)))
+            .andExpect(jsonPath("$[0].title").value("Curso lotado"));
+}
+
+@Test
+void shouldReturnAllActivitiesWhenSearchIsBlank() throws Exception {
+    mockMvc.perform(get("/api/activities").param("search", "   "))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$", hasSize(2)));
+}
+
+@Test
+void shouldReturnEmptyListWhenNothingMatches() throws Exception {
+    mockMvc.perform(get("/api/activities").param("search", "termo-que-nao-existe"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$", hasSize(0)));
+}
 }
