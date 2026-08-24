@@ -22,8 +22,6 @@ A equipe fornecia as informações sobre o problema encontrado ou sobre a ativid
 * Melhorar o vocabulário utilizado;
 * Tornar as descrições mais objetivas e compreensíveis.
 
-As sugestões geradas pelas ferramentas foram analisadas e adaptadas pela equipe antes de serem utilizadas no projeto.
-
 ---
 
 ## 3. Utilização para revisão de código
@@ -37,6 +35,8 @@ Trechos de código foram apresentados ao ChatGPT ou ao Gemini para auxiliar na i
 * Inconsistências;
 * Possíveis melhorias na implementação;
 * Dúvidas relacionadas ao funcionamento do código.
+
+As sugestões fornecidas pela IA não foram aplicadas automaticamente. Os integrantes da equipe analisaram cada sugestão e verificaram se ela era adequada ao contexto do projeto antes de realizar qualquer alteração.
 
 ---
 
